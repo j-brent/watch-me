@@ -23,6 +23,8 @@
   `TimeoutService` with a generation-guarded `timeout.<id>` (DESIGN-NOTES D-20).
   Tests move time with `advance()`; never sleep or assert on wall-clock time.
 - Record every decision or deviation from the paper in `docs/DESIGN-NOTES.md`.
+- `web/` is the GitHub Pages site around the WebAssembly build (docs/WEB.md); it
+  only starts the app and edits files, with no watch logic of its own.
 - Don't hand-edit generated files in `build/`.
 - Cite Qt and SCXML doc URLs in comments for non-obvious APIs.
 - Qt 6.8 LTS is the requirement (`find_package(Qt6 6.8 …)`); CI builds with it on

@@ -75,6 +75,16 @@ int main(int argc, char *argv[])
         QStringLiteral("No window: run the statechart, input path, event log and --script only "
                        "(used by tools/verify.py). Not with --grab, --size or 'select:' steps."));
     cli.addOption(noGuiOption);
+#ifdef WATCHME_LIVE
+    QCommandLineOption liveOption(QStringLiteral("live"),
+        QStringLiteral("Development: load the UI from <dir>/qml and <dir>/statechart/layout.json and "
+                       "reload it on every change (docs/LIVE-EDITING.md)."
+#ifdef WATCHME_LIVE_SHARED_DIR
+                       " Default: this source tree's shared/."
+#endif
+                       ), QStringLiteral("dir"));
+    cli.addOption(liveOption);
+#endif
     cli.process(app);
     if (noGui && (cli.isSet(grab) || cli.isSet(winSize))) {
         qCritical("watch-me: --grab and --size need the window; they cannot be used with --no-gui.");
@@ -122,8 +132,13 @@ int main(int argc, char *argv[])
 #ifdef WATCHME_LIVE
     // Live mode: the UI comes from the source tree and is rebuilt on every save
     // (LiveReload.h, docs/LIVE-EDITING.md). The host objects below are the same.
-    if (!noGui) {
-        live = std::make_unique<LiveReload>(QStringLiteral(WATCHME_LIVE_SHARED_DIR), QVariantMap{
+    QString liveDir = cli.value(liveOption);
+#ifdef WATCHME_LIVE_SHARED_DIR
+    if (liveDir.isEmpty())
+        liveDir = QStringLiteral(WATCHME_LIVE_SHARED_DIR);
+#endif
+    if (!noGui && !liveDir.isEmpty()) {
+        live = std::make_unique<LiveReload>(liveDir, QVariantMap{
             {QStringLiteral("tree"), QVariant::fromValue<QObject *>(&tree)},
             {QStringLiteral("tracer"), QVariant::fromValue<QObject *>(&tracer)},
             {QStringLiteral("buttons"), QVariant::fromValue<QObject *>(&buttons)},
@@ -131,8 +146,7 @@ int main(int argc, char *argv[])
             {QStringLiteral("beeper"), QVariant::fromValue<QObject *>(&beeper)},
             {QStringLiteral("specTags"), QVariant::fromValue<QObject *>(&specTags)},
         });
-        if (!live->load())
-            return 1;
+        live->load();                   // on errors it keeps watching for a fix
     }
     if (!noGui && !live) {
 #else

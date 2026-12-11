@@ -38,8 +38,13 @@ public:
     LiveReload(const QString &sharedDir, const QVariantMap &hostObjects, QObject *parent = nullptr);
     ~LiveReload() override;
 
-    bool load();                         // first load; false if Main.qml has errors
+    bool load();                         // first load; false if it failed (still watching)
     QObject *root() const { return m_root; }
+
+    // Check the files now instead of waiting for the watcher. The web page calls
+    // it (as Module.watchmeLiveReload()) after writing an edit into the
+    // in-memory file system, where there is no file-change notification.
+    void requestReload() { onChanged(); }
 
 signals:
     void reloaded(QObject *root);
@@ -63,5 +68,5 @@ private:
     QPointer<QObject> m_root;
     QFileSystemWatcher m_watcher;
     QTimer m_debounce;
-    QHash<QString, QString> m_seen;      // file -> "mtime/size" at the last load
+    QHash<QString, QString> m_seen;      // file -> content hash at the last load
 };

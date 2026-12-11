@@ -86,17 +86,57 @@ set_target_properties(watch-me PROPERTIES
 # rebuild the UI on every save, while the statechart and the values keep running.
 # Never for packages (docs/LIVE-EDITING.md).
 option(WATCHME_LIVE "Live-reload the QML from the source tree (development only)" OFF)
-if(WATCHME_LIVE)
-    if(WATCHME_DEPLOY)
-        message(FATAL_ERROR "WATCHME_LIVE is for development builds; turn it off with WATCHME_DEPLOY")
-    endif()
+if(WATCHME_LIVE AND WATCHME_DEPLOY)
+    message(FATAL_ERROR "WATCHME_LIVE is for development builds; turn it off with WATCHME_DEPLOY")
+endif()
+if(WATCHME_LIVE OR EMSCRIPTEN)
+    # The web build always has live support, but only uses it when the page asks
+    # for it (--live <dir>, docs/WEB.md); it has no source tree to default to.
     target_sources(watch-me PRIVATE cpp/src/LiveReload.h cpp/src/LiveReload.cpp)
-    target_compile_definitions(watch-me PRIVATE
-        WATCHME_LIVE WATCHME_LIVE_SHARED_DIR="${PROJECT_SOURCE_DIR}/shared")
+    target_compile_definitions(watch-me PRIVATE WATCHME_LIVE)
+    if(NOT EMSCRIPTEN)
+        target_compile_definitions(watch-me PRIVATE WATCHME_LIVE_SHARED_DIR="${PROJECT_SOURCE_DIR}/shared")
+    endif()
 endif()
 if(TARGET Qt6::Multimedia)
     target_link_libraries(watch-me PRIVATE Qt6::Multimedia)
     target_compile_definitions(watch-me PRIVATE WATCHME_HAVE_MULTIMEDIA)
+endif()
+
+# ---------------------------------------------------------------------------
+# web build (Qt for WebAssembly): `cmake --build <dir> --target site` assembles
+# <dir>/site for GitHub Pages: the two pages from web/, the app, and the shared
+# files the live editor serves (docs/WEB.md).
+# ---------------------------------------------------------------------------
+if(EMSCRIPTEN)
+    # web/watch.js sets QT_QUICK_CONTROLS_STYLE through qtLoad's environment, which
+    # needs ENV exported (Qt exports FS, which web/live.js writes the editable files with).
+    # https://doc.qt.io/qt-6/wasm.html#exporting-javascript-functions-and-objects
+    set_target_properties(watch-me PROPERTIES QT_WASM_EXTRA_EXPORTED_METHODS "ENV")
+    file(GLOB _web_qml RELATIVE ${PROJECT_SOURCE_DIR} CONFIGURE_DEPENDS
+         shared/qml/*.qml shared/qml/*.mjs)
+    list(SORT _web_qml)
+    set(_web_files ${_web_qml} shared/statechart/layout.json)
+    list(TRANSFORM _web_files PREPEND "    \"" OUTPUT_VARIABLE _web_json)
+    list(TRANSFORM _web_json APPEND "\"")
+    list(JOIN _web_json ",\n" _web_json)
+    file(GENERATE OUTPUT ${CMAKE_BINARY_DIR}/files.json
+         CONTENT "{\n  \"files\": [\n${_web_json}\n  ]\n}\n")
+
+    set(_site ${CMAKE_BINARY_DIR}/site)
+    add_custom_target(site
+        COMMAND ${CMAKE_COMMAND} -E rm -rf ${_site}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${_site}/shared/statechart
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/web ${_site}
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${PROJECT_SOURCE_DIR}/shared/qml ${_site}/shared/qml
+        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/shared/statechart/layout.json
+                ${_site}/shared/statechart/
+        COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/files.json
+                $<TARGET_FILE_DIR:watch-me>/watch-me.js $<TARGET_FILE_DIR:watch-me>/watch-me.wasm
+                $<TARGET_FILE_DIR:watch-me>/qtloader.js ${_site}/
+        DEPENDS watch-me
+        COMMENT "Assembling the GitHub Pages site in ${_site}"
+        VERBATIM)
 endif()
 
 # ---------------------------------------------------------------------------

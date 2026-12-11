@@ -13,6 +13,11 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/bind.h>
+#include <emscripten/val.h>
+#endif
+
 namespace {
 // "<tmp>/gen-7/Lcd.qml:34" -> "<source>/qml/Lcd.qml:34" in everything Qt prints,
 // so error locations point at the files to edit.
@@ -28,8 +33,33 @@ QString toSourcePath(QString text)
 
 void rewritingHandler(QtMsgType type, const QMessageLogContext &ctx, const QString &msg)
 {
-    g_previousHandler(type, ctx, toSourcePath(msg));
+    const QString text = toSourcePath(msg);
+    g_previousHandler(type, ctx, text);
+#ifdef __EMSCRIPTEN__
+    // Qt prints to the browser console itself (not through Emscripten's
+    // printErr), so hand every message to the page as well, if it listens.
+    const emscripten::val listener = emscripten::val::global("watchmeLiveMessage");
+    if (listener.typeOf().as<std::string>() == "function")
+        listener(text.toStdString());
+#endif
 }
+
+#ifdef __EMSCRIPTEN__
+// The page's handle on the one LiveReload instance (web/live.js).
+// https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html
+LiveReload *g_instance = nullptr;
+
+void reloadFromJs()
+{
+    if (g_instance)                      // queued: never re-enter the event loop from JS
+        QMetaObject::invokeMethod(g_instance, [] { g_instance->requestReload(); }, Qt::QueuedConnection);
+}
+
+EMSCRIPTEN_BINDINGS(watchme_live)
+{
+    emscripten::function("watchmeLiveReload", &reloadFromJs);
+}
+#endif
 
 // The files whose edits rebuild the UI.
 bool isWatched(const QString &path)
@@ -67,6 +97,9 @@ LiveReload::LiveReload(const QString &sharedDir, const QVariantMap &hostObjects,
                                           + QStringLiteral("/gen-\\d+/"));
     g_sourcePath = m_dir + QLatin1String("/qml/");
     g_previousHandler = qInstallMessageHandler(rewritingHandler);
+#ifdef __EMSCRIPTEN__
+    g_instance = this;
+#endif
 }
 
 LiveReload::~LiveReload()
@@ -74,17 +107,20 @@ LiveReload::~LiveReload()
     delete m_root.data();
     qInstallMessageHandler(g_previousHandler);
     g_generationPath = QRegularExpression();
+#ifdef __EMSCRIPTEN__
+    g_instance = nullptr;
+#endif
 }
 
 bool LiveReload::load()
 {
     QString errors;
+    m_seen = fingerprint();
     if (!create(&errors)) {
-        qCritical("live: %s could not be loaded:\n%s",
-                  qPrintable(m_dir + QLatin1String("/qml/Main.qml")), qPrintable(errors));
+        // Keep watching: the window appears as soon as the files load again.
+        qCritical("live: reload failed, no UI yet; fix the files below and save:\n%s", qPrintable(errors));
         return false;
     }
-    m_seen = fingerprint();
     qInfo("live: watching %s/qml and %s/statechart/layout.json", qPrintable(m_dir), qPrintable(m_dir));
     return true;
 }
@@ -123,9 +159,11 @@ void LiveReload::reload()
     // then the old generation's files.
     if (oldRoot)
         oldRoot->deleteLater();
-    const QString oldDir = oldEngine->property("liveGeneration").toString();
-    connect(oldEngine.get(), &QObject::destroyed, [oldDir] { QDir(oldDir).removeRecursively(); });
-    oldEngine.release()->deleteLater();
+    if (oldEngine) {                     // none if the first load failed
+        const QString oldDir = oldEngine->property("liveGeneration").toString();
+        connect(oldEngine.get(), &QObject::destroyed, [oldDir] { QDir(oldDir).removeRecursively(); });
+        oldEngine.release()->deleteLater();
+    }
     qInfo("live: reloaded in %lld ms", static_cast<long long>(t.elapsed()));
     emit reloaded(m_root);
 }
@@ -208,10 +246,12 @@ QHash<QString, QString> LiveReload::fingerprint() const
     for (const QString &sub : {QStringLiteral("/qml"), QStringLiteral("/statechart")}) {
         QDirIterator it(m_dir + sub, QDir::Files);
         while (it.hasNext()) {
-            const QFileInfo fi(it.next());
-            if (isWatched(fi.filePath()))
-                h.insert(fi.filePath(), QString::number(fi.lastModified().toMSecsSinceEpoch())
-                                            + QLatin1Char('/') + QString::number(fi.size()));
+            // Content, not mtime: the browser's in-memory file system has coarse
+            // timestamps, and two quick edits of the same length must still count.
+            const QString path = it.next();
+            QFile f(path);
+            if (isWatched(path) && f.open(QIODevice::ReadOnly))
+                h.insert(path, QString::number(qHash(f.readAll()), 16));
         }
     }
     return h;

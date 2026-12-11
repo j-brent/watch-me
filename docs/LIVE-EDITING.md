@@ -66,7 +66,13 @@ cmake -B build-live -G Ninja -DWATCHME_LIVE=ON      # + -DCMAKE_PREFIX_PATH=... 
 cmake --build build-live
 ./build-live/watch-me --auto-insert                 # macOS: build-live/watch-me.app/Contents/MacOS/watch-me
 # stderr: "live: reloaded in 70 ms", or "live: reload failed, keeping the previous UI:" + errors
+./build-live/watch-me --live /some/other/shared     # watch another copy of shared/ instead
 ```
+
+A change is detected by file content, not timestamps. If the files are broken at
+start-up, the app shows no window and keeps watching, and the UI appears with the
+first edit that loads. The web build uses the same code, driven by a page instead
+of a file watcher ([WEB.md](WEB.md)).
 
 ## 3. What was tested
 

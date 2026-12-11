@@ -336,6 +336,16 @@ T-24, T-28, T-31, T-50..T-54, T-60..T-64, T-72.
   load copies `shared/qml` to a new generation folder: Qt 6.8 caches compiled QML
   process-wide by URL while it is in use, so a new engine on the same URLs got the
   old files. The statechart is still compiled; making it live is the next step.
+- **D-28 The web build is the same app, not a port.** `web/` holds two pages
+  around one Qt for WebAssembly build of the C++ host, SCXML and QML
+  (`cmake --build <wasm build> --target site`, `.github/workflows/pages.yml`).
+  A JavaScript reimplementation would be a second host to keep in step
+  (HOST-CONTRACT), and its live mode would not be editing the real QML. Live
+  support is always compiled into the web build and switched on per page with
+  `--live <dir>`. The page writes the files into the in-memory file system and
+  calls an embind function instead of relying on a file watcher. LiveReload
+  compares file contents because MEMFS timestamps are too coarse
+  (docs/WEB.md).
 
 ## 3. Open deviations from the paper (summary)
 
