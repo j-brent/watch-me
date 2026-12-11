@@ -3,11 +3,15 @@
 # docs/WEB.md. Pull requests only build, so a broken web build shows up there.
 #
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# It can also be started by hand on any branch (Actions → Pages → Run workflow).
 name: Pages
 
 on:
   push:
-    branches: [main]
+    # web: preview deployments while the site is developed on its branch. The
+    # github-pages environment must allow it (Settings → Environments →
+    # github-pages → Deployment branches).
+    branches: [main, web]
   pull_request:
   workflow_dispatch:
 
