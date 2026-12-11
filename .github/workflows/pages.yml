@@ -1,0 +1,78 @@
+# Build watch-me for the web (Qt for WebAssembly) and publish it on GitHub Pages:
+# index.html (landing page: how and why, text in web/about.md), watch.html (the
+# watch) and live.html (the watch with a live QML editor),
+# docs/WEB.md.
+#
+# Publishing is manual: Actions → Pages → Run workflow (pick the branch), or
+#   gh workflow run pages.yml --ref <branch>
+# Pull requests only build the site, so a broken web build shows up there.
+# One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: Pages
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: "6.8.3"            # the project's Qt (DESIGN-NOTES D-1)
+  # The Emscripten version Qt 6.8 is built with: https://doc.qt.io/qt-6.8/wasm.html#installing-emscripten
+  EMSDK_VERSION: "3.1.56"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ninja and aqtinstall
+        run: python -m pip install ninja aqtinstall
+
+      # Qt for WebAssembly cross-compiles: it needs a desktop Qt of the same
+      # version for its host tools (moc, qmlcachegen, qscxmlc).
+      - name: Install Qt ${{ env.QT_VERSION }} (host and wasm_singlethread)
+        run: |
+          aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -m qtscxml -O "$RUNNER_TEMP/Qt"
+          aqt install-qt all_os wasm "$QT_VERSION" wasm_singlethread -m qtscxml -O "$RUNNER_TEMP/Qt"
+          chmod +x "$RUNNER_TEMP/Qt/$QT_VERSION/wasm_singlethread/bin/"*
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSDK_VERSION }}
+          actions-cache-folder: emsdk-cache
+
+      - name: Configure
+        run: |
+          "$RUNNER_TEMP/Qt/$QT_VERSION/wasm_singlethread/bin/qt-cmake" -B build-web -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DQT_HOST_PATH="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64"
+
+      - name: Build the site
+        run: cmake --build build-web --target site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build-web/site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>watch-me — live editing</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="live">
+<header class="bar">
+    <h1>watch-me <span>live editing — edits apply to the running watch; its state is kept</span></h1>
+    <nav>
+        <a href="watch.html">View only</a>
+        <a href="index.html">How and why</a>
+    </nav>
+</header>
+<div class="split">
+    <section class="editor-pane">
+        <div class="toolbar">
+            <label title="Apply each edit half a second after you stop typing"><input type="checkbox" id="auto" checked> auto-apply</label>
+            <button id="apply" title="Apply now (Ctrl/⌘+S)">Apply</button>
+            <span class="sep"></span>
+            <button id="reset-file" title="Undo all edits of this file">Reset file</button>
+            <button id="reset-all" title="Undo all edits of all files">Reset all</button>
+            <span class="sep"></span>
+            <button id="patch" title="Download all edits as a patch for git apply">Download patch</button>
+        </div>
+        <div class="files-and-code">
+            <ul id="files" class="files" aria-label="Files"></ul>
+            <div id="code" class="code"></div>
+        </div>
+        <div class="console-head">
+            <span>Messages</span><span id="status" class="status"></span>
+            <button id="clear-console" class="small">clear</button>
+        </div>
+        <pre id="console" class="console"></pre>
+    </section>
+    <main id="screen" class="screen"></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="qtloader.js"></script>
+<script src="watch-me.js"></script>
+<script type="module" src="live.js"></script>
+</body>
+</html>

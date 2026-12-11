@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>watch-me — Harel's watch statechart, editable while it runs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="about landing">
+<header class="bar">
+    <h1>watch-me <span>Harel 1987, Fig. 31, as a running Qt app</span></h1>
+    <nav>
+        <a href="https://github.com/j-brent/watch-me">Source</a>
+    </nav>
+</header>
+<!-- The text is about.md; this page only renders it. -->
+<main>
+    <section class="choose" aria-label="Open the app">
+        <a class="card" href="watch.html">
+            <strong>The watch</strong>
+            <span>The app as it is built: Harel's Citizen watch with its live statechart.</span>
+        </a>
+        <a class="card primary" href="live.html">
+            <strong>Edit live</strong>
+            <span>The same app plus an editor: change the UI and watch it update without losing its state.</span>
+        </a>
+    </section>
+    <p class="note">Both load Qt for WebAssembly (about 24 MB). Below: why this exists and how it works.</p>
+    <article id="article" class="article">Loading…</article>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script type="module">
+const el = document.getElementById('article');
+try {
+    const md = await (await fetch('about.md', { cache: 'no-cache' })).text();
+    if (window.marked) {
+        el.innerHTML = marked.parse(md);
+    } else {                                  // CDN blocked: the markdown is readable as it is
+        const pre = document.createElement('pre');
+        pre.textContent = md;
+        el.replaceChildren(pre);
+    }
+    for (const a of el.querySelectorAll('a[href^="http"]')) a.target = '_blank';
+} catch (e) {
+    el.textContent = 'Could not load about.md: ' + e.message;
+}
+</script>
+</body>
+</html>
