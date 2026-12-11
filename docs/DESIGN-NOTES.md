@@ -329,6 +329,13 @@ T-24, T-28, T-31, T-50..T-54, T-60..T-64, T-72.
   or without this change), so it is a precaution, not a bug fix. A configuration
   equal to the newest one kept is not added again; nothing is lost, since the
   list only answers "was this state active recently".
+- **D-27 Live editing is a development build option.** `WATCHME_LIVE` (off by
+  default, refused with `WATCHME_DEPLOY`) loads `shared/qml` and `layout.json` from
+  the source tree and rebuilds the UI on every save, while the statechart and the
+  host objects keep running (`cpp/src/LiveReload.*`, `docs/LIVE-EDITING.md`). Each
+  load copies `shared/qml` to a new generation folder: Qt 6.8 caches compiled QML
+  process-wide by URL while it is in use, so a new engine on the same URLs got the
+  old files. The statechart is still compiled; making it live is the next step.
 
 ## 3. Open deviations from the paper (summary)
 

@@ -82,6 +82,18 @@ set_target_properties(watch-me PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
 )
+# Development only: load shared/qml and layout.json from this source tree and
+# rebuild the UI on every save, while the statechart and the values keep running.
+# Never for packages (docs/LIVE-EDITING.md).
+option(WATCHME_LIVE "Live-reload the QML from the source tree (development only)" OFF)
+if(WATCHME_LIVE)
+    if(WATCHME_DEPLOY)
+        message(FATAL_ERROR "WATCHME_LIVE is for development builds; turn it off with WATCHME_DEPLOY")
+    endif()
+    target_sources(watch-me PRIVATE cpp/src/LiveReload.h cpp/src/LiveReload.cpp)
+    target_compile_definitions(watch-me PRIVATE
+        WATCHME_LIVE WATCHME_LIVE_SHARED_DIR="${PROJECT_SOURCE_DIR}/shared")
+endif()
 if(TARGET Qt6::Multimedia)
     target_link_libraries(watch-me PRIVATE Qt6::Multimedia)
     target_compile_definitions(watch-me PRIVATE WATCHME_HAVE_MULTIMEDIA)

@@ -121,6 +121,10 @@ produces a self-contained install with the Qt runtime deployed next to it.
   time). The Windows build is unsigned. The Linux tarball needs the usual X11/Wayland
   libraries of the desktop (e.g. `libxcb-cursor0`).
 
+Live editing (development only): `cmake -B build-live -G Ninja -DWATCHME_LIVE=ON` builds an app
+that reloads `shared/qml` and `layout.json` on every save without losing its state; with Qt 6.12
+the generated `watch-me_qmlpreview` target is an alternative. See [docs/LIVE-EDITING.md](docs/LIVE-EDITING.md).
+
 Headless: `QT_QPA_PLATFORM=offscreen`. `tools/screenshots.sh` regenerates
 `docs/screenshots/` with the app's `--script`/`--grab` options.
 

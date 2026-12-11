@@ -19,6 +19,9 @@
 #include "TimeoutService.h"
 #include "Beeper.h"
 #include "SpecTags.h"
+#ifdef WATCHME_LIVE
+#include "LiveReload.h"             // development only: CMake option WATCHME_LIVE
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -105,7 +108,36 @@ int main(int argc, char *argv[])
     buttons.setTracer(&tracer);
 
     std::unique_ptr<QQmlApplicationEngine> engine;
+#ifdef WATCHME_LIVE
+    std::unique_ptr<LiveReload> live;
+#endif
+    // The window, wherever it came from (compiled module, or the live source tree).
+    const auto rootObject = [&]() -> QObject * {
+#ifdef WATCHME_LIVE
+        if (live)
+            return live->root();
+#endif
+        return engine ? engine->rootObjects().value(0) : nullptr;
+    };
+#ifdef WATCHME_LIVE
+    // Live mode: the UI comes from the source tree and is rebuilt on every save
+    // (LiveReload.h, docs/LIVE-EDITING.md). The host objects below are the same.
     if (!noGui) {
+        live = std::make_unique<LiveReload>(QStringLiteral(WATCHME_LIVE_SHARED_DIR), QVariantMap{
+            {QStringLiteral("tree"), QVariant::fromValue<QObject *>(&tree)},
+            {QStringLiteral("tracer"), QVariant::fromValue<QObject *>(&tracer)},
+            {QStringLiteral("buttons"), QVariant::fromValue<QObject *>(&buttons)},
+            {QStringLiteral("watch"), QVariant::fromValue<QObject *>(&watch)},
+            {QStringLiteral("beeper"), QVariant::fromValue<QObject *>(&beeper)},
+            {QStringLiteral("specTags"), QVariant::fromValue<QObject *>(&specTags)},
+        });
+        if (!live->load())
+            return 1;
+    }
+    if (!noGui && !live) {
+#else
+    if (!noGui) {
+#endif
         engine = std::make_unique<QQmlApplicationEngine>();
         QVariantMap layout;
         {
@@ -130,12 +162,11 @@ int main(int argc, char *argv[])
         // Main.qml by module URI and type name, wherever the module's resource prefix is.
         // https://doc.qt.io/qt-6/qqmlapplicationengine.html#loadFromModule
         engine->loadFromModule(QStringLiteral("WatchMe"), QStringLiteral("Main"));
-
-        if (cli.isSet(winSize)) {
-            const QStringList wh = cli.value(winSize).split(QLatin1Char('x'));
-            if (auto *w = qobject_cast<QQuickWindow *>(engine->rootObjects().value(0)); w && wh.size() == 2)
-                w->resize(wh[0].toInt(), wh[1].toInt());
-        }
+    }
+    if (cli.isSet(winSize)) {
+        const QStringList wh = cli.value(winSize).split(QLatin1Char('x'));
+        if (auto *w = qobject_cast<QQuickWindow *>(rootObject()); w && wh.size() == 2)
+            w->resize(wh[0].toInt(), wh[1].toInt());
     }
     machine.start();
     if (cli.isSet(autoInsert))
@@ -152,7 +183,7 @@ int main(int argc, char *argv[])
                 QTimer::singleShot(delay, &app, &QCoreApplication::quit);
             if (!grabFile.isEmpty())
                 QTimer::singleShot(delay, &app, [&] {
-                    auto *w = qobject_cast<QQuickWindow *>(engine->rootObjects().value(0));
+                    auto *w = qobject_cast<QQuickWindow *>(rootObject());
                     if (w && !w->grabWindow().save(grabFile))
                         qWarning("could not save %s", qPrintable(grabFile));
                     QCoreApplication::quit();
@@ -181,9 +212,9 @@ int main(int argc, char *argv[])
             if (!tracer.exportLog(s.mid(7)))
                 qWarning("could not export the log to %s", qPrintable(s.mid(7)));
         } else if (parts.first() == u"select" && parts.size() == 2) {       // select:time (statechart view)
-            if (!engine)
+            if (noGui)
                 qWarning("watch-me: 'select:' needs the window; ignored with --no-gui");
-            else if (auto *root = engine->rootObjects().value(0))
+            else if (auto *root = rootObject())
                 if (auto *v = root->findChild<QObject *>(QStringLiteral("statechartView")))
                     v->setProperty("selected", parts[1]);
         } else if (parts.first() == u"set" && parts.size() == 3) {          // set:harelAnomalies:false
