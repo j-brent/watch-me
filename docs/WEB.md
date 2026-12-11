@@ -6,6 +6,7 @@ WebAssembly and published on GitHub Pages as two pages:
 | Page | What it is |
 |---|---|
 | `index.html` | The watch. It behaves like the desktop app: same statechart, same UI, battery inserted at start. |
+| `about.html` | Why and how this was built, and the decisions (text in `web/about.md`). |
 | `live.html` | The watch plus an editor for `shared/qml/*` and `shared/statechart/layout.json`. Edits apply to the running watch, and its state is kept. |
 
 Both pages load the same `watch-me.wasm`. Only `live.html` starts it with
