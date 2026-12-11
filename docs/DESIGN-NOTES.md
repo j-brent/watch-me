@@ -5,7 +5,7 @@ Decisions, deviations and mappings. Read together with `STATECHART-SPEC.md`
 
 ## 1. Step 0 — spec verified against Harel 1987
 
-**Method.** `docs/harel1987.pdf` is a scanned PDF with no text layer. All 44 pages
+**Method.** The paper's PDF (then `docs/harel1987.pdf`; removed since, see the README's references) is a scanned PDF with no text layer. All 44 pages
 were rendered with `pdftoppm -r 200` (Fig. 31 again at 400 dpi for close-ups) and
 the prose was OCR'd with `tesseract` to cross-check the reading. PDF page *n* is
 journal page 230 + *n*. Figures used:

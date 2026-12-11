@@ -2,8 +2,8 @@
 
 Source: D. Harel, "Statecharts: A Visual Formalism for Complex Systems",
 *Science of Computer Programming* 8 (1987) 231–274, Section 3 and Figs. 8–32,
-especially Fig. 31 (full watch). Local copy: `docs/harel1987.pdf`
-(journal page *n* = PDF page *n* − 230; Fig. 31 is the fold-out on PDF pp. 21–22).
+especially Fig. 31 (full watch). Free to read at https://doi.org/10.1016/0167-6423(87)90035-9
+(not kept in the repository; journal page *n* = PDF page *n* − 230; Fig. 31 is the fold-out on PDF pp. 21–22).
 
 This file is the **single source of truth** for `watch.scxml`. The SCXML must be
 derivable from it line by line, and every test in `tests/` cites a row ID (`T-xx`).

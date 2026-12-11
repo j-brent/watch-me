@@ -16,7 +16,7 @@ Non-goals: pixel-accurate Citizen artwork, embedded/RPi deployment (keep it port
 
 The spec was written without a legible copy of Fig. 31. Rows tagged **[F]** come from memory of the figure and rows tagged **[A]** are assumptions.
 
-1. The paper is committed at `docs/harel1987.pdf` (source: https://www.state-machine.com/doc/Harel87.pdf; the old Edinburgh link is dead).
+1. The paper was committed at `docs/harel1987.pdf` (removed later; read it via the DOI in the README) (source: https://www.state-machine.com/doc/Harel87.pdf; the old Edinburgh link is dead).
 2. Render Figs. 8–32 to PNG (`pdftoppm -r 200`) and read Fig. 31 closely.
 3. Reconcile every [F]/[A] row in the spec. Fix what the figure contradicts, change the tag to [P] where it confirms, and record each change in `docs/DESIGN-NOTES.md` as *row → old → new → figure*.
 4. Items most likely to need correction:
