@@ -1,19 +1,16 @@
 # Build watch-me for the web (Qt for WebAssembly) and publish it on GitHub Pages:
 # index.html (the watch) and live.html (the watch with a live QML editor),
-# docs/WEB.md. Pull requests only build, so a broken web build shows up there.
+# docs/WEB.md.
 #
+# Publishing is manual: Actions → Pages → Run workflow (pick the branch), or
+#   gh workflow run pages.yml --ref <branch>
+# Pull requests only build the site, so a broken web build shows up there.
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# It can also be started by hand on any branch (Actions → Pages → Run workflow).
 name: Pages
 
 on:
-  push:
-    # web: preview deployments while the site is developed on its branch. The
-    # github-pages environment must allow it (Settings → Environments →
-    # github-pages → Deployment branches).
-    branches: [main, web]
-  pull_request:
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read

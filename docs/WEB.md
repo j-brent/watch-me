@@ -73,8 +73,10 @@ cmake --build build-web --target site
 python3 -m http.server -d build-web/site 8000      # http://localhost:8000/live.html
 ```
 
-`.github/workflows/pages.yml` does the same on every push to `main` and deploys
-`build-web/site` to GitHub Pages. Pull requests only build it. Turn Pages on
+`.github/workflows/pages.yml` does the same and deploys `build-web/site` to
+GitHub Pages. It runs only when started by hand, from any branch: Actions → Pages
+→ Run workflow, or `gh workflow run pages.yml --ref <branch>`. Pull requests
+only build the site. Turn Pages on
 once: **Settings → Pages → Source: GitHub Actions**.
 
 The page sources are in `web/`: `index.html`, `live.html`, `watch.js` (starts
