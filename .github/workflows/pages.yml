@@ -1,5 +1,6 @@
 # Build watch-me for the web (Qt for WebAssembly) and publish it on GitHub Pages:
-# index.html (the watch) and live.html (the watch with a live QML editor),
+# index.html (landing page: how and why, text in web/about.md), watch.html (the
+# watch) and live.html (the watch with a live QML editor),
 # docs/WEB.md.
 #
 # Publishing is manual: Actions → Pages → Run workflow (pick the branch), or

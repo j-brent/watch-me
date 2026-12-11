@@ -85,7 +85,7 @@ A reload takes about 70 ms on the desktop.
 ### In the browser: the same app, compiled to WebAssembly
 
 The site is the same C++, SCXML and QML, built with Qt 6.8 for WebAssembly. Both
-pages load the same binary. [index.html](index.html) just shows the watch.
+pages load the same binary. [watch.html](watch.html) just shows the watch.
 [live.html](live.html) starts it with `--live /live` and adds an editor:
 
 1. The page fetches the published copies of the QML files and `layout.json`,

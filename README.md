@@ -125,9 +125,9 @@ Live editing (development only): `cmake -B build-live -G Ninja -DWATCHME_LIVE=ON
 that reloads `shared/qml` and `layout.json` on every save without losing its state; with Qt 6.12
 the generated `watch-me_qmlpreview` target is an alternative. See [docs/LIVE-EDITING.md](docs/LIVE-EDITING.md).
 
-Web (GitHub Pages): the same app built with Qt for WebAssembly. `index.html` shows the watch,
-and `live.html` adds an in-browser editor for the QML and `layout.json` that applies edits to the
-running watch. See [docs/WEB.md](docs/WEB.md).
+Web (GitHub Pages): the same app built with Qt for WebAssembly. `index.html` explains the work and links to
+`watch.html` (the watch) and `live.html` (the watch plus an in-browser editor for the QML and
+`layout.json` that applies edits to the running watch). See [docs/WEB.md](docs/WEB.md).
 
 Headless: `QT_QPA_PLATFORM=offscreen`. `tools/screenshots.sh` regenerates
 `docs/screenshots/` with the app's `--script`/`--grab` options.

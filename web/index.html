@@ -3,35 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>watch-me — Harel's 1987 watch statechart</title>
+<title>watch-me — Harel's watch statechart, editable while it runs</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="viewer">
+<body class="about landing">
 <header class="bar">
-    <h1>watch-me <span>Harel 1987, Fig. 31 — the Citizen Quartz Multi-Alarm III, executable</span></h1>
+    <h1>watch-me <span>Harel 1987, Fig. 31, as a running Qt app</span></h1>
     <nav>
-        <a href="live.html" class="primary">Edit live</a>
-        <a href="about.html">How and why</a>
         <a href="https://github.com/j-brent/watch-me">Source</a>
     </nav>
 </header>
-<main id="screen" class="screen"></main>
-<script src="qtloader.js"></script>
-<script src="watch-me.js"></script>
+<!-- The text is about.md; this page only renders it. -->
+<main>
+    <section class="choose" aria-label="Open the app">
+        <a class="card" href="watch.html">
+            <strong>The watch</strong>
+            <span>The app as it is built: Harel's Citizen watch with its live statechart.</span>
+        </a>
+        <a class="card primary" href="live.html">
+            <strong>Edit live</strong>
+            <span>The same app plus an editor: change the UI and watch it update without losing its state.</span>
+        </a>
+    </section>
+    <p class="note">Both load Qt for WebAssembly (about 24 MB). Below: why this exists and how it works.</p>
+    <article id="article" class="article">Loading…</article>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script type="module">
-import { startWatch, showLoading } from './watch.js';
-const screen = document.getElementById('screen');
-const loading = showLoading(screen, 'Loading the watch (Qt for WebAssembly, about 24 MB)…');
+const el = document.getElementById('article');
 try {
-    await startWatch({
-        container: screen,
-        args: ['--auto-insert'],
-        onLoaded: () => loading.done(),
-        onExit: (e) => loading.fail(`The app stopped${e.text ? ': ' + e.text : ''}.`),
-    });
+    const md = await (await fetch('about.md', { cache: 'no-cache' })).text();
+    if (window.marked) {
+        el.innerHTML = marked.parse(md);
+    } else {                                  // CDN blocked: the markdown is readable as it is
+        const pre = document.createElement('pre');
+        pre.textContent = md;
+        el.replaceChildren(pre);
+    }
+    for (const a of el.querySelectorAll('a[href^="http"]')) a.target = '_blank';
 } catch (e) {
-    loading.fail(`Could not start: ${e.message}`);
+    el.textContent = 'Could not load about.md: ' + e.message;
 }
 </script>
 </body>

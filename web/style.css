@@ -97,3 +97,18 @@ button.small { padding: 0 6px; font-size: 12px; }
 .article figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: white; }
 .article figcaption { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
 .article p strong:first-child { color: var(--ink); }
+
+/* ---- landing (index.html) ---- */
+.choose { max-width: 780px; margin: 28px auto 0; padding: 0 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px;
+        background: white; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--ink); transform: translateY(-1px); }
+.card strong { font-size: 18px; }
+.card strong::after { content: "  →"; }
+.card span { color: var(--muted); line-height: 1.45; }
+.card.primary { background: var(--ink); border-color: var(--ink); }
+.card.primary strong { color: white; }
+.card.primary span { color: #c9ccd1; }
+.note { max-width: 780px; margin: 10px auto 0; padding: 0 22px; color: var(--muted); font-size: 13px; }
+.landing .article { padding-top: 26px; }
+@media (max-width: 640px) { .choose { grid-template-columns: 1fr; } }

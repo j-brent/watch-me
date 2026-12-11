@@ -1,5 +1,5 @@
 // Starts the Qt for WebAssembly build of watch-me (the same C++, SCXML and QML as
-// the desktop app) in a container element. Used by index.html and live.html.
+// the desktop app) in a container element. Used by watch.html and live.html.
 // Needs qtloader.js and watch-me.js loaded first (classic scripts: they define
 // the globals qtLoad and watch_me_entry).
 // https://doc.qt.io/qt-6/wasm.html#deploying-applications-on-the-web

@@ -5,8 +5,8 @@ WebAssembly and published on GitHub Pages as two pages:
 
 | Page | What it is |
 |---|---|
-| `index.html` | The watch. It behaves like the desktop app: same statechart, same UI, battery inserted at start. |
-| `about.html` | Why and how this was built, and the decisions (text in `web/about.md`). |
+| `index.html` | The landing page: why and how this was built, and the decisions (text in `web/about.md`), with links to the two pages below. |
+| `watch.html` | The watch. It behaves like the desktop app: same statechart, same UI, battery inserted at start. |
 | `live.html` | The watch plus an editor for `shared/qml/*` and `shared/statechart/layout.json`. Edits apply to the running watch, and its state is kept. |
 
 Both pages load the same `watch-me.wasm`. Only `live.html` starts it with
@@ -80,7 +80,8 @@ GitHub Pages. It runs only when started by hand, from any branch: Actions → Pa
 only build the site. Turn Pages on
 once: **Settings → Pages → Source: GitHub Actions**.
 
-The page sources are in `web/`: `index.html`, `live.html`, `watch.js` (starts
+The page sources are in `web/`: `index.html` (renders `about.md`), `watch.html`,
+`live.html`, `about-structure.svg`, `watch.js` (starts
 Qt), `live.js` (editor), `diff.js` (patch) and `style.css`. They use no build
 step. CodeMirror 5 comes from cdnjs, and the editor falls back to a plain text
 area if it cannot load.

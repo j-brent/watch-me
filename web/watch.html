@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>watch-me — Harel's 1987 watch statechart</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="viewer">
+<header class="bar">
+    <h1>watch-me <span>Harel 1987, Fig. 31 — the Citizen Quartz Multi-Alarm III, executable</span></h1>
+    <nav>
+        <a href="live.html" class="primary">Edit live</a>
+        <a href="index.html">How and why</a>
+        <a href="https://github.com/j-brent/watch-me">Source</a>
+    </nav>
+</header>
+<main id="screen" class="screen"></main>
+<script src="qtloader.js"></script>
+<script src="watch-me.js"></script>
+<script type="module">
+import { startWatch, showLoading } from './watch.js';
+const screen = document.getElementById('screen');
+const loading = showLoading(screen, 'Loading the watch (Qt for WebAssembly, about 24 MB)…');
+try {
+    await startWatch({
+        container: screen,
+        args: ['--auto-insert'],
+        onLoaded: () => loading.done(),
+        onExit: (e) => loading.fail(`The app stopped${e.text ? ': ' + e.text : ''}.`),
+    });
+} catch (e) {
+    loading.fail(`Could not start: ${e.message}`);
+}
+</script>
+</body>
+</html>
