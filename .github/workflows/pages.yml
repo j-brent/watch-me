@@ -3,13 +3,15 @@
 # watch) and live.html (the watch with a live QML editor),
 # docs/WEB.md.
 #
-# Publishing is manual: Actions → Pages → Run workflow (pick the branch), or
-#   gh workflow run pages.yml --ref <branch>
-# Pull requests only build the site, so a broken web build shows up there.
+# Publishes on every push to main (i.e. every merge), and by hand:
+# Actions → Pages → Run workflow. Pull requests only build the site, so a broken
+# web build shows up before the merge. Pushes to other branches do nothing.
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
 name: Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   pull_request:
 
